@@ -1,0 +1,13 @@
+{# TODO(phase 06): once percentiles.py is built, make this note describe what
+   YOUR implementation actually does (padj formula, shrinkage, rank method). #}
+<p class="method-note">
+  Percentiles rank this player's per-90 output against the peer group named in
+  the footer (100 = best). Defensive volumes are possession-adjusted; values
+  from limited minutes are shrunk toward the peer average.
+</p>
+<dl class="method">
+  {% for label, description in methodology %}
+  <dt>{{ label }}</dt>
+  <dd>{{ description }}</dd>
+  {% endfor %}
+</dl>

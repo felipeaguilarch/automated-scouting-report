@@ -1,0 +1,329 @@
+# THE metric registry. Every metric the tool knows about is defined here,
+# exactly once. Charts, text rules, tables and contract validation all read
+# from this file — nothing else in the codebase hardcodes a metric name.
+#
+# Fields
+#   label              full name, used in bar charts and tables
+#   short              compact name for pizza-slice labels (keep <= 14 chars)
+#   group              attacking | possession | defending | space
+#   source             base | p1_xt | p1_pressing | p3_space  (which project produces it)
+#   unit               per90 | pct
+#   higher_is_better   false = inverted before ranking, so 99th pct always means "good"
+#   possession_adjust  true = scale by team out-of-possession share before ranking
+#   in_bars            true = eligible for the strengths/weaknesses bar chart
+#   shrink_k           prior strength (in minutes) for shrinkage toward the peer mean.
+#                      Small for frequent events, large for rare/noisy ones.
+#   description        one line for the methodology note on page 2
+
+metrics:
+
+  # ---- attacking ----------------------------------------------------------
+  npxg:
+    label: "Non-penalty xG"
+    short: "npxG"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 600
+    description: "Expected goals from non-penalty shots, per 90."
+
+  shots:
+    label: "Shots"
+    short: "Shots"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Total shots attempted, per 90."
+
+  touches_in_box:
+    label: "Touches in opposition box"
+    short: "Box touches"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 200
+    description: "Touches inside the opposition penalty area, per 90."
+
+  xa:
+    label: "Expected assists (xA)"
+    short: "xA"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 600
+    description: "xG value of shots the player's passes created, per 90."
+
+  key_passes:
+    label: "Key passes"
+    short: "Key passes"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Passes directly leading to a shot, per 90."
+
+  dribbles_completed:
+    label: "Successful dribbles"
+    short: "Dribbles"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Take-ons that beat the opponent, per 90."
+
+  shot_creating_actions:
+    label: "Shot-creating actions"
+    short: "SCA"
+    group: attacking
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 200
+    description: "The two offensive actions directly leading to a shot, per 90."
+
+  # ---- possession ---------------------------------------------------------
+  progressive_passes:
+    label: "Progressive passes"
+    short: "Prog. passes"
+    group: possession
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 150
+    description: "Completed passes moving the ball substantially toward goal, per 90."
+
+  progressive_carries:
+    label: "Progressive carries"
+    short: "Prog. carries"
+    group: possession
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 200
+    description: "Carries moving the ball substantially toward goal, per 90."
+
+  passes_final_third:
+    label: "Passes into final third"
+    short: "Final 3rd"
+    group: possession
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 150
+    description: "Completed passes entering the attacking third, per 90."
+
+  pass_completion:
+    label: "Pass completion"
+    short: "Pass %"
+    group: possession
+    source: base
+    unit: pct
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Share of attempted passes completed."
+
+  dispossessed:
+    label: "Dispossessed"
+    short: "Ball security"
+    group: possession
+    source: base
+    unit: per90
+    higher_is_better: false
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Times tackled while in possession, per 90. Inverted: high percentile = rarely loses the ball."
+
+  xt_passes:
+    label: "xT added by passing"
+    short: "xT passing"
+    group: possession
+    source: p1_xt
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Expected threat added through completed passes, per 90 (Project 1)."
+
+  xt_carries:
+    label: "xT added by carrying"
+    short: "xT carrying"
+    group: possession
+    source: p1_xt
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 300
+    description: "Expected threat added through carries, per 90 (Project 1)."
+
+  # ---- defending ----------------------------------------------------------
+  tackles_won:
+    label: "Tackles won (padj)"
+    short: "Tackles"
+    group: defending
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 300
+    description: "Tackles winning possession, per 90, possession-adjusted."
+
+  interceptions:
+    label: "Interceptions (padj)"
+    short: "Interceptions"
+    group: defending
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 300
+    description: "Passes intercepted, per 90, possession-adjusted."
+
+  blocks:
+    label: "Blocks (padj)"
+    short: "Blocks"
+    group: defending
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 600
+    description: "Shots and passes blocked, per 90, possession-adjusted."
+
+  clearances:
+    label: "Clearances (padj)"
+    short: "Clearances"
+    group: defending
+    source: base
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 300
+    description: "Clearances, per 90, possession-adjusted."
+
+  aerial_win_pct:
+    label: "Aerial duel win %"
+    short: "Aerial %"
+    group: defending
+    source: base
+    unit: pct
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: true
+    shrink_k: 600
+    description: "Share of aerial duels won."
+
+  pressures:
+    label: "Pressures (padj)"
+    short: "Pressures"
+    group: defending
+    source: p1_pressing
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 150
+    description: "Pressing actions on the ball carrier, per 90, possession-adjusted (Project 1)."
+
+  pressure_regains:
+    label: "Pressure regains (padj)"
+    short: "Press regains"
+    group: defending
+    source: p1_pressing
+    unit: per90
+    higher_is_better: true
+    possession_adjust: true
+    in_bars: true
+    shrink_k: 400
+    description: "Possession won within 5s of a pressure, per 90, possession-adjusted (Project 1)."
+
+  # ---- space creation (Project 3, sparse) ---------------------------------
+  # Not in_bars: tracking coverage is a handful of matches, so these get their
+  # own clearly-labelled panel on page 2 instead of mixing with season stats.
+  space_created:
+    label: "Space created"
+    short: "Space"
+    group: space
+    source: p3_space
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: false
+    shrink_k: 0
+    description: "Pitch-control area gained for teammates by off-ball movement, m² per 90 (Project 3)."
+
+  off_ball_runs:
+    label: "Off-ball runs"
+    short: "Runs"
+    group: space
+    source: p3_space
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: false
+    shrink_k: 0
+    description: "High-intensity runs without the ball, per 90 (Project 3)."
+
+  dangerous_runs:
+    label: "Runs into the box"
+    short: "Box runs"
+    group: space
+    source: p3_space
+    unit: per90
+    higher_is_better: true
+    possession_adjust: false
+    in_bars: false
+    shrink_k: 0
+    description: "Off-ball runs ending in the penalty area, per 90 (Project 3)."
+
+
+# Which 10 metrics each position's style-profile pizza shows. A centre-back
+# and a centre-forward are not judged on the same things.
+pizza_sets:
+  CB: [progressive_passes, pass_completion, xt_passes, progressive_carries,
+       tackles_won, interceptions, blocks, clearances, aerial_win_pct, pressure_regains]
+  FB: [progressive_passes, progressive_carries, passes_final_third, xa, key_passes,
+       dribbles_completed, xt_carries, tackles_won, interceptions, pressures]
+  DM: [progressive_passes, pass_completion, passes_final_third, xt_passes, dispossessed,
+       tackles_won, interceptions, pressure_regains, pressures, aerial_win_pct]
+  CM: [progressive_passes, passes_final_third, xt_passes, progressive_carries, key_passes,
+       shot_creating_actions, dispossessed, tackles_won, pressure_regains, pressures]
+  AM: [npxg, shots, xa, key_passes, shot_creating_actions, dribbles_completed,
+       progressive_carries, xt_carries, touches_in_box, pressures]
+  CF: [npxg, shots, touches_in_box, xa, shot_creating_actions, dribbles_completed,
+       xt_carries, aerial_win_pct, pressures, pressure_regains]

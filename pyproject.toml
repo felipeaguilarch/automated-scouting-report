@@ -1,0 +1,13 @@
+[project]
+name = "scouting-report-generator"
+version = "0.1.0"
+description = "Player name in, tactical scouting report PDF out."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning:mplsoccer.*",
+]

@@ -1,0 +1,38 @@
+# Global settings. Everything tunable lives in config/, never hardcoded in code.
+
+season: "2024-25"            # default season when --season is not passed
+
+source:
+  kind: mock                 # mock | parquet
+  parquet_dir: datasets/mock # used when kind = parquet (point at P1/P2 output later)
+  mock:
+    seed: 7
+    n_players: 1500          # ~1500 players x 2 seasons; enough for most narrow peer groups
+
+output_dir: output
+
+pdf:
+  backend: auto              # auto | playwright | browser
+  browser_path: null         # null = auto-detect Edge, then Chrome
+  timeout_seconds: 60
+
+report:
+  n_comparables: 5
+  max_bars: 18               # percentile-bar chart rows
+  text_limits:               # how many sentences per section the text engine may emit
+    style: 3
+    strengths: 3
+    risks: 2
+    fit: 1
+
+# Percentile bands. Shared by chart colours AND text-engine adjectives, so a
+# bar coloured "excellent" is always described as "excellent".
+# Read top to bottom: first band whose `min` the percentile meets wins.
+bands:
+  - {name: elite,      min: 95, word: "elite",       color: "#0B6E4F"}
+  - {name: excellent,  min: 85, word: "excellent",   color: "#2A9D6F"}
+  - {name: strong,     min: 70, word: "strong",      color: "#7CC49A"}
+  - {name: solid,      min: 55, word: "solid",       color: "#C9DDB5"}
+  - {name: average,    min: 45, word: "average",     color: "#E3DDC8"}
+  - {name: below_par,  min: 30, word: "below-par",   color: "#EDB98A"}
+  - {name: poor,       min: 0,  word: "poor",        color: "#D9734E"}

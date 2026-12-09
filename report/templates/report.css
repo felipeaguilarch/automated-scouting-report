@@ -1,0 +1,269 @@
+/* Print stylesheet for the A4 report. Inlined into the HTML by report.html.j2.
+   Box sizes here are mirrored by SIZES_MM in report/plotting.py — change both. */
+
+:root {
+  --ink: #13201B;
+  --muted: #5F6F68;
+  --faint: #8C9A93;
+  --line: #DCE3DE;
+  --soft: #F3F6F4;
+  --paper: #FFFFFF;
+  --accent: #1F6F8B;
+  --strength: #2A9D6F;
+  --risk: #C0582F;
+  --band-text: #A9BDB4;
+
+  --display: "Bahnschrift", "DIN Alternate", "Arial Narrow", Arial, sans-serif;
+  --body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: Consolas, "SF Mono", Menlo, monospace;
+}
+
+@page { size: A4; margin: 0; }
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;   /* print background colours (identity band, placeholders) */
+  print-color-adjust: exact;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 8.2pt;
+  line-height: 1.38;
+}
+
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---------- page frame ---------- */
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 9mm 10mm 8mm;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  break-after: page;
+}
+.page:last-child { break-after: auto; }
+
+.watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-30deg);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 92pt;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: rgba(192, 88, 47, 0.07);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ---------- identity band ---------- */
+
+.identity {
+  margin: -9mm -10mm 0;
+  padding: 8mm 10mm 6mm;
+  height: 39mm;
+  background: var(--ink);
+  color: #FFFFFF;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8mm;
+  align-items: end;
+}
+
+.kicker {
+  font-family: var(--display);
+  font-size: 6.6pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--band-text);
+  display: flex;
+  gap: 3mm;
+  align-items: center;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 5.8pt;
+  letter-spacing: 0.1em;
+  padding: 0.5mm 1.6mm;
+  border: 0.6pt solid currentColor;
+  color: #F0A27E;
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 25pt;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 1.6mm 0 1.4mm;
+}
+
+.meta { display: flex; flex-wrap: wrap; font-size: 8.4pt; color: #D5E0DA; }
+.meta span + span::before { content: "·"; margin: 0 1.6mm; color: var(--band-text); }
+
+.facts { display: flex; gap: 7mm; margin: 0; }
+.facts dt {
+  font-family: var(--display);
+  font-size: 5.8pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--band-text);
+}
+.facts dd {
+  margin: 0.6mm 0 0;
+  font-family: var(--display);
+  font-size: 13pt;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- sections ---------- */
+
+.box { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
+.label {
+  border-top: 1.2pt solid var(--ink);
+  padding-top: 1.3mm;
+  margin-bottom: 1.6mm;
+  font-family: var(--display);
+  font-size: 6.4pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+}
+.label small { font-weight: 400; color: var(--faint); letter-spacing: 0.06em; }
+
+.chart { flex: 1; min-height: 0; display: flex; }
+.chart svg { width: 100%; height: 100%; display: block; }
+
+.row { display: grid; gap: 4mm; }
+.row-charts   { grid-template-columns: 80mm 1fr;  height: 92mm; }
+.row-text     { grid-template-columns: repeat(3, 1fr); flex: 1; min-height: 46mm; }
+.row-bottom   { grid-template-columns: 112mm 1fr; height: 60mm; }
+.row-pitches  { grid-template-columns: 1fr 1fr;  height: 70mm; }
+.row-avail    { grid-template-columns: 1fr;      height: 28mm; }
+.row-value    { grid-template-columns: 100mm 1fr; height: 62mm; }
+
+/* ---------- placeholders ---------- */
+
+.pending {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+  padding: 3mm;
+  text-align: center;
+  border: 0.8pt dashed #B3C1BA;
+  background: repeating-linear-gradient(135deg, #F5F8F6 0 1.6mm, #FFFFFF 1.6mm 3.2mm);
+  font-family: var(--mono);
+  font-size: 6.4pt;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pending b { font-family: var(--display); font-size: 7pt; letter-spacing: 0.14em; color: var(--risk); }
+
+.nodata { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--faint); font-style: italic; }
+
+/* ---------- text ---------- */
+
+.prose p + p { margin-top: 1.4mm; }
+
+.bullets li { position: relative; padding-left: 3.2mm; }
+.bullets li + li { margin-top: 1.4mm; }
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.25mm;
+  width: 1.5mm;
+  height: 1.5mm;
+}
+.bullets.strengths li::before { background: var(--strength); }
+.bullets.risks li::before { background: var(--risk); }
+.bullets.fit li::before { background: var(--accent); }
+
+.muted { color: var(--faint); }
+
+/* ---------- comparables ---------- */
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th {
+  text-align: left;
+  font-family: var(--display);
+  font-size: 5.9pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 2mm 1.2mm 0;
+  border-bottom: 0.6pt solid var(--line);
+}
+td { padding: 1.5mm 2mm 1.5mm 0; border-bottom: 0.6pt solid var(--line); vertical-align: middle; }
+td.name { font-weight: 600; }
+td.num, th.num { text-align: right; padding-right: 5mm; }
+td.num:last-child, th.num:last-child { padding-right: 0; }
+.club { display: block; font-weight: 400; color: var(--muted); font-size: 7pt; }
+
+.sim { display: inline-flex; align-items: center; gap: 1.5mm; }
+.sim s { display: inline-block; width: 14mm; height: 1.4mm; background: var(--soft); text-decoration: none; vertical-align: middle; }
+.sim i { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- key-value stats ---------- */
+
+.kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 2.5mm; }
+.kv dt { font-family: var(--display); font-size: 5.8pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.kv dd { margin: 0.4mm 0 0; font-family: var(--display); font-size: 11pt; font-weight: 600; font-variant-numeric: tabular-nums; }
+.contract { margin-top: 2mm; color: var(--muted); }
+
+/* ---------- page 2 ---------- */
+
+.slim {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.6pt solid var(--ink);
+  padding-bottom: 2mm;
+}
+.slim h2 { font-family: var(--display); font-size: 15pt; font-weight: 700; margin: 0; }
+.slim h2 span { font-weight: 400; color: var(--muted); }
+.slim .kicker { color: var(--muted); }
+
+.method { columns: 2; column-gap: 6mm; font-size: 6.9pt; color: var(--muted); }
+.method dt { font-weight: 600; color: var(--ink); break-after: avoid; }
+.method dd { margin: 0 0 1.2mm; break-inside: avoid; }
+.method-note { font-size: 6.9pt; color: var(--muted); margin-bottom: 2mm; }
+
+/* ---------- footer ---------- */
+
+.footer {
+  margin-top: auto;
+  border-top: 0.6pt solid var(--line);
+  padding-top: 2mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  font-family: var(--mono);
+  font-size: 6.1pt;
+  color: var(--muted);
+}
+.footer .warn { color: var(--risk); }

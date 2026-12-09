@@ -1,0 +1,83 @@
+# Conditional sentence rules for the auto-generated summary (plan section 06).
+#
+# Each rule:
+#   id         unique slug
+#   group      style | strength | risk | fit      (which report box it lands in)
+#   when       Python expression; the rule fires when it evaluates True
+#   priority   1-5, higher = more important to say
+#   family     dedupe key — at most one sentence per family per report
+#   positions  optional list of position groups this rule applies to (omit = all)
+#   text       str.format template
+#
+# Names available inside `when` and `text` (the text engine builds these):
+#   pct.<metric>      percentile 0-100, direction-corrected (NaN if missing,
+#                     so comparisons against a missing metric are simply False)
+#   raw.<metric>      raw value as stored (per90 or %)
+#   ordinal.<metric>  percentile as an ordinal string: "89th", "21st", "3rd"
+#   word.<metric>     band adjective from settings.yaml: "elite", "solid", ...
+#   bio               PlayerBio: bio.short_name, bio.age, bio.position_group, ...
+#   pos               shortcut for bio.position_group
+#
+# Writing guidelines (from the plan):
+#   - Every claim must point at a number. No "great mentality".
+#   - Never invent adjectives in the template — use word.<metric>.
+#   - Avoid pronouns; use bio.short_name or restructure the sentence.
+#   - Short sentences. A recruitment director skims.
+#
+# TODO(phase 06): grow this file to ~25-35 rules. Aim for coverage, not volume:
+#   - at least 2 style rules per position group
+#   - strengths and risks for each metric family (finishing, creation,
+#     progression, retention, ball-winning, aerial, pressing)
+#   - 3-4 fit rules (e.g. "suits a possession side", "suits a high press")
+#   Generate 10 mock reports and read them all side by side before you stop —
+#   repetition and awkward phrasing only show up in volume.
+
+rules:
+
+  - id: press_resistant
+    group: strength
+    when: "pct.dispossessed > 80 and pct.pass_completion > 70"
+    priority: 3
+    family: ball_retention
+    text: >-
+      Secure in possession: {ordinal.dispossessed} percentile for avoiding
+      dispossession while completing passes at a {word.pass_completion} rate.
+
+  - id: deep_progressor
+    group: style
+    when: "pct.progressive_passes > 75 and pct.progressive_carries < 50"
+    priority: 3
+    family: progression
+    positions: [CB, DM, CM]
+    text: >-
+      Progresses play with the pass rather than the carry
+      ({ordinal.progressive_passes} percentile for progressive passes).
+
+  - id: box_presence
+    group: strength
+    when: "pct.touches_in_box > 85 and pct.npxg > 75"
+    priority: 4
+    family: finishing
+    positions: [AM, CF]
+    text: >-
+      {word.npxg} shot quality from a {word.touches_in_box} box presence —
+      {raw.npxg:.2f} non-penalty xG per 90.
+
+  - id: aerial_liability
+    group: risk
+    when: "pct.aerial_win_pct < 25"
+    priority: 4
+    family: aerial
+    positions: [CB, CF]
+    text: >-
+      Aerially vulnerable for the position: wins {raw.aerial_win_pct:.0f}% of
+      aerial duels ({ordinal.aerial_win_pct} percentile).
+
+  - id: fits_high_press
+    group: fit
+    when: "pct.pressures > 70 and pct.pressure_regains > 70"
+    priority: 3
+    family: pressing_fit
+    text: >-
+      Profiles as a natural fit for a high-pressing side, with {word.pressures}
+      pressing volume and {word.pressure_regains} regain output.

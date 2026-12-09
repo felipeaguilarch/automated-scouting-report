@@ -1,0 +1,31 @@
+# Core
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+pyarrow>=15          # Parquet I/O
+
+# Charts
+matplotlib>=3.8
+mplsoccer>=1.2
+
+# Report
+PyYAML>=6.0
+Jinja2>=3.1
+rapidfuzz>=3.5       # fuzzy name matching (data/resolve.py)
+pypdf>=4.0           # merging shortlist PDFs, page-count checks in tests
+
+# Dev
+pytest>=8.0
+
+# --- Optional -------------------------------------------------------------
+# PDFs are printed with the Edge/Chrome already on your machine, so nothing
+# extra is needed. Install Playwright only if you want finer print control:
+#   pip install playwright && playwright install chromium
+# playwright>=1.45
+#
+# Used by Projects 1-2 to pull FBref data, not by this repo directly:
+# soccerdata>=1.8
+#
+# Optional live front-end (stretch goal):
+# streamlit>=1.35

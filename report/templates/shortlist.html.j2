@@ -1,0 +1,80 @@
+{#
+  Shortlist comparison page (phase 08). Rendered before the individual reports
+  and merged in front of them.
+
+  Context — build_comparison() in report/batch.py must provide ALL of these
+  (StrictUndefined: a missing key is an error, not a blank):
+    season       str
+    players      list[PlayerBio]                    column headers
+    matrix       list[{"label": str, "cells": list[float | None]}]
+    ranking      list[{"name": str, "score": float}]  your fit score, best first
+    score_note   str                                 one line explaining the score
+    overlay      str | None                          SVG from comparison_pizza
+    notes        list[str]                           e.g. mixed-position warnings
+    is_mock      bool
+    generated    date
+#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shortlist comparison — {{ season }}</title>
+<style>
+{% include "report.css" %}
+.matrix td.cell { text-align: center; font-family: var(--display); font-weight: 600; }
+.matrix th.player { text-align: center; }
+.ranking li { display: flex; justify-content: space-between; padding: 1.2mm 0; border-bottom: 0.6pt solid var(--line); }
+</style>
+</head>
+<body>
+<article class="page">
+  {% if is_mock %}<div class="watermark">MOCK DATA</div>{% endif %}
+
+  <header class="identity">
+    <div>
+      <div class="kicker"><span>Shortlist comparison · {{ season }}</span></div>
+      <h1>{{ players | length }} candidates</h1>
+      <div class="meta">{% for p in players %}<span>{{ p.name }}</span>{% endfor %}</div>
+    </div>
+  </header>
+
+  <div class="row" style="grid-template-columns: 80mm 1fr; height: 92mm;">
+    <section class="box">
+      <div class="label">Profiles overlaid</div>
+      {% if overlay %}<div class="chart">{{ overlay | safe }}</div>
+      {% else %}<div class="nodata">No overlay chart</div>{% endif %}
+    </section>
+    <section class="box">
+      <div class="label">Ranking<small>{{ score_note }}</small></div>
+      <ol class="ranking">
+        {% for r in ranking %}<li><span>{{ r.name }}</span><b>{{ "%.0f" | format(r.score) }}</b></li>{% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <section class="box">
+    <div class="label">Percentiles side by side</div>
+    <table class="matrix">
+      <thead><tr><th>Metric</th>{% for p in players %}<th class="player">{{ p.short_name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in matrix %}
+        <tr>
+          <td>{{ row.label }}</td>
+          {% for pct in row.cells %}
+          <td class="cell" style="background: {{ pct | band_color }}">{{ pct | ordinal }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if notes %}<ul class="bullets risks">{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+
+  <footer class="footer">
+    <div>Percentiles are only comparable within the same position peer group.</div>
+    <div>Generated {{ generated.isoformat() }}</div>
+  </footer>
+</article>
+</body>
+</html>

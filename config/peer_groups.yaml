@@ -1,0 +1,43 @@
+# Who a player is compared against. See plan section 05.
+
+min_minutes: 900             # season minutes needed to enter a peer group
+
+# Automatic widening, applied in order until the group is big enough.
+widening:
+  target_n: 100              # narrow group (position x tier x season) is used if n >= this
+  pool_seasons_below: 50     # after dropping tier, pool previous season if n < this
+  floor: 30                  # below this, refuse to print percentiles at all
+
+# The 7 buckets everything is ranked within. Order = display order.
+position_groups:
+  GK: {label: "Goalkeeper"}
+  CB: {label: "Centre-back"}
+  FB: {label: "Full-back / wing-back"}
+  DM: {label: "Defensive midfielder"}
+  CM: {label: "Central midfielder"}
+  AM: {label: "Attacking midfielder / winger"}
+  CF: {label: "Centre-forward"}
+
+# Goalkeepers share almost no metrics with outfield players. The mock data
+# leaves them out; decide later whether the tool supports them.
+include_goalkeepers: false
+
+# Raw source labels -> bucket. Used when real data arrives (phase 07).
+# FBref's own labels ("DF", "DF,MF") are too coarse to split CB from FB —
+# prefer Transfermarkt-style detailed positions, which map cleanly:
+source_position_map:
+  "Goalkeeper": GK
+  "Centre-Back": CB
+  "Left-Back": FB
+  "Right-Back": FB
+  "Left Wing-Back": FB
+  "Right Wing-Back": FB
+  "Defensive Midfield": DM
+  "Central Midfield": CM
+  "Attacking Midfield": AM
+  "Left Midfield": AM
+  "Right Midfield": AM
+  "Left Winger": AM
+  "Right Winger": AM
+  "Second Striker": CF
+  "Centre-Forward": CF

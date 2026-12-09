@@ -1,0 +1,207 @@
+{#
+  Two-page A4 scouting report.
+
+  This is a working baseline layout so you get a real PDF from day one.
+  Phase 01 of the plan is yours: redesign it until you'd put it in front of a
+  director. Keep the slot names and the pending/no-data handling; change
+  anything visual. Box sizes are mirrored in report/plotting.py SIZES_MM.
+
+  Context (built in report/pipeline.py::build_context):
+    bio, profile (or None), charts {slot: svg}, text (ReportText or None),
+    pending {stage: message}, position_label, peer_text, peer_widened,
+    percentiles_withheld, floor, methodology [(label, description)], season_ref,
+    is_mock, source_name, generated
+#}
+{% macro placeholder(message) -%}
+<div class="pending"><b>NOT BUILT YET</b><span>{{ message }}</span></div>
+{%- endmacro %}
+
+{% macro slot(name, label, note="") -%}
+<section class="box">
+  <div class="label">{{ label }}{% if note %}<small>{{ note }}</small>{% endif %}</div>
+  {% if name in charts %}
+  <div class="chart">{{ charts[name] | safe }}</div>
+  {% elif name in pending %}
+  {{ placeholder(pending[name]) }}
+  {% else %}
+  <div class="nodata">No data for this player</div>
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{% macro text_box(label, items, kind) -%}
+<section class="box">
+  <div class="label">{{ label }}</div>
+  {% if text %}
+    {% if items %}
+      {% if kind == "style" %}
+  <div class="prose">{% for s in items %}<p>{{ s }}</p>{% endfor %}</div>
+      {% else %}
+  <ul class="bullets {{ kind }}">{% for s in items %}<li>{{ s }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% else %}
+  <p class="muted">Nothing stands out.</p>
+    {% endif %}
+  {% elif "text" in pending %}
+  {{ placeholder(pending["text"]) }}
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{% macro footer(page_no) -%}
+<footer class="footer">
+  <div>
+    {% if peer_text %}
+    Peer group: {{ peer_text }}{% if peer_widened %} · widened: {{ peer_widened }}{% endif %}
+    {% elif percentiles_withheld %}
+    <span class="warn">Percentiles withheld — peer group below n={{ floor }}</span>
+    {% else %}
+    Peer group: <span class="warn">not computed yet</span>
+    {% endif %}
+  </div>
+  <div>Source: {{ source_name }} · Generated {{ generated.isoformat() }} · {{ page_no }}/2</div>
+</footer>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ bio.name }} — Scouting report {{ bio.season }}</title>
+<style>
+{% include "report.css" %}
+</style>
+</head>
+<body>
+
+{# ============================ PAGE 1 ============================ #}
+<article class="page">
+  {% if is_mock %}<div class="watermark">MOCK DATA</div>{% endif %}
+
+  <header class="identity">
+    <div>
+      <div class="kicker">
+        <span>Scouting report · {{ bio.season }} · {{ bio.league }}</span>
+        {% if is_mock %}<span class="chip">MOCK DATA · NOT A REAL PLAYER</span>{% endif %}
+      </div>
+      <h1>{{ bio.name }}</h1>
+      <div class="meta">
+        <span>{{ bio.club }}</span>
+        <span>{{ position_label }}</span>
+        {% if bio.age is not none %}<span>Age {{ bio.age }}</span>{% endif %}
+        {% if bio.foot %}<span>{{ bio.foot | capitalize }} foot</span>{% endif %}
+        {% if bio.height_cm %}<span>{{ bio.height_cm }} cm</span>{% endif %}
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Minutes</dt><dd>{{ bio.minutes | int }}</dd></div>
+      <div><dt>Market value</dt><dd>{{ bio.market_value_eur | eur }}</dd></div>
+      <div><dt>Contract</dt><dd>{{ bio.contract_end | month_year }}</dd></div>
+    </dl>
+  </header>
+
+  <div class="row row-charts">
+    {{ slot("pizza", "Style profile", "percentile vs peers") }}
+    {{ slot("bars", "Strengths & weaknesses") }}
+  </div>
+
+  <div class="row row-text">
+    {{ text_box("How they play", text.style if text else (), "style") }}
+    {{ text_box("Strengths", text.strengths if text else (), "strengths") }}
+    {{ text_box("Risks", text.risks if text else (), "risks") }}
+  </div>
+
+  <div class="row row-bottom">
+    <section class="box">
+      <div class="label">Comparable players<small>similarity · Project 2</small></div>
+      {% if profile %}
+        {% if profile.comparables %}
+      <table>
+        <thead><tr><th>Player</th><th class="num">Age</th><th>Similarity</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          {% for c in profile.comparables %}
+          <tr>
+            <td class="name">{{ c.name }}<span class="club">{{ c.club }} · {{ c.league }}</span></td>
+            <td class="num">{{ c.age if c.age is not none else "–" }}</td>
+            <td><span class="sim"><s><i style="width: {{ (c.similarity * 100) | round(0) }}%"></i></s>{{ "%.2f" | format(c.similarity) }}</span></td>
+            <td class="num">{{ c.market_value_eur | eur }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+        {% else %}
+      <div class="nodata">No comparables found</div>
+        {% endif %}
+      {% else %}
+      {{ placeholder(pending["profile"]) }}
+      {% endif %}
+    </section>
+
+    <section class="box">
+      <div class="label">Fit &amp; availability</div>
+      {% if text and text.fit %}
+      <ul class="bullets fit">{% for s in text.fit %}<li>{{ s }}</li>{% endfor %}</ul>
+      {% elif "text" in pending %}
+      <p class="muted">Fit note: {{ pending["text"] }}</p>
+      {% endif %}
+      {% if profile and profile.availability %}
+      {% set av = profile.availability %}
+      <dl class="kv">
+        <div><dt>Apps</dt><dd>{{ av.appearances }}</dd></div>
+        <div><dt>Starts</dt><dd>{{ av.starts }}</dd></div>
+        <div><dt>Minutes</dt><dd>{{ av.minutes | int }}</dd></div>
+        <div><dt>Longest out</dt><dd>{{ av.longest_absence }} wk</dd></div>
+      </dl>
+      {% endif %}
+      <p class="contract">
+        Contract: {{ bio.contract_end | month_year }}
+        {% if bio.contract_end %}({{ years_until(bio.contract_end, season_ref) }} at mid-season){% endif %}
+      </p>
+    </section>
+  </div>
+
+  {{ footer(1) }}
+</article>
+
+{# ============================ PAGE 2 ============================ #}
+<article class="page">
+  {% if is_mock %}<div class="watermark">MOCK DATA</div>{% endif %}
+
+  <header class="slim">
+    <h2>{{ bio.name }} <span>— the evidence</span></h2>
+    <div class="kicker">{{ bio.club }} · {{ bio.season }}</div>
+  </header>
+
+  <div class="row row-pitches">
+    {{ slot("action_map", "Where they get on the ball", "touches + progressive actions") }}
+    {{ slot("xt_map", "Where they create threat", "xT added · Project 1") }}
+  </div>
+
+  <div class="row row-avail">
+    {{ slot("availability", "Availability", "minutes by matchweek") }}
+  </div>
+
+  {% set has_space = "space" in charts or "space" in pending %}
+  <div class="row row-value">
+    {{ slot("value_age", "Value vs age", "position peers") }}
+    {% if has_space %}
+    {{ slot("space", "Space creation", "tracking · Project 3") }}
+    {% else %}
+    <section class="box">
+      <div class="label">How to read this report</div>
+      {% include "_methodology.html.j2" %}
+    </section>
+    {% endif %}
+  </div>
+
+  {% if has_space %}
+  <section class="box">
+    <div class="label">How to read this report</div>
+    {% include "_methodology.html.j2" %}
+  </section>
+  {% endif %}
+
+  {{ footer(2) }}
+</article>
+
+</body>
+</html>
