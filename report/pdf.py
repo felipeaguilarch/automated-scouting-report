@@ -12,6 +12,7 @@ import logging
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from core.config import PdfSettings
@@ -48,20 +49,37 @@ def find_browser(explicit: str | None = None) -> str | None:
     return None
 
 
-def _run_headless(browser: str, args: list[str], url: str, timeout: int) -> None:
+def _run_headless(browser: str, args: list[str], url: str, timeout: int, output: Path) -> None:
     # A throwaway profile dir stops headless mode attaching to an already-open
     # Edge/Chrome window (which would exit immediately without printing).
-    with tempfile.TemporaryDirectory(prefix="scout-browser-") as profile:
+    # ignore_cleanup_errors: a still-exiting browser child may hold files in it.
+    with tempfile.TemporaryDirectory(prefix="scout-browser-", ignore_cleanup_errors=True) as profile:
         cmd = [browser, "--headless=new", "--disable-gpu", "--no-first-run",
                "--no-default-browser-check", "--disable-extensions",
                f"--user-data-dir={profile}", *args, url]
         log.debug("running %s", " ".join(cmd))
+        started = time.monotonic()
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired as e:
             raise PdfError(f"Browser timed out after {timeout}s") from e
         if proc.returncode != 0:
             raise PdfError(f"Browser exited with {proc.returncode}: {proc.stderr.strip()[:500]}")
+        # Some browser builds (Edge 158+) hand the job to a child process and
+        # return before the file exists, so wait for it to appear and settle.
+        _wait_for_file(output, timeout - (time.monotonic() - started))
+
+
+def _wait_for_file(path: Path, timeout: float, poll: float = 0.2) -> None:
+    """Return once `path` exists with the same non-zero size on two consecutive polls."""
+    deadline = time.monotonic() + max(timeout, poll)
+    last_size = -1
+    while time.monotonic() < deadline:
+        size = path.stat().st_size if path.exists() else 0
+        if size > 0 and size == last_size:
+            return
+        last_size = size
+        time.sleep(poll)
 
 
 def _pdf_browser(html_path: Path, pdf_path: Path, settings: PdfSettings) -> None:
@@ -72,7 +90,7 @@ def _pdf_browser(html_path: Path, pdf_path: Path, settings: PdfSettings) -> None
     _run_headless(browser, [
         "--no-pdf-header-footer", "--print-to-pdf-no-header",   # new + old flag spellings
         f"--print-to-pdf={pdf_path}",
-    ], html_path.resolve().as_uri(), settings.timeout_seconds)
+    ], html_path.resolve().as_uri(), settings.timeout_seconds, pdf_path)
 
 
 def _pdf_playwright(html_path: Path, pdf_path: Path) -> None:
@@ -117,12 +135,13 @@ def html_to_png(html_path: Path, png_path: Path, settings: PdfSettings, scale: i
     if browser is None:
         raise PdfError("No Edge/Chrome found for PNG rendering.")
     png_path.parent.mkdir(parents=True, exist_ok=True)
+    png_path.unlink(missing_ok=True)    # so waiting for the file can't see a stale one
     w, h = A4_PX
     _run_headless(browser, [
         f"--window-size={w},{h}", f"--force-device-scale-factor={scale}",
         "--hide-scrollbars", f"--screenshot={png_path}",
-    ], html_path.resolve().as_uri(), settings.timeout_seconds)
-    if not png_path.exists():
+    ], html_path.resolve().as_uri(), settings.timeout_seconds, png_path)
+    if not png_path.exists() or png_path.stat().st_size == 0:
         raise PdfError(f"PNG was not written to {png_path}")
     return png_path
 
